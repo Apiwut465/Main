@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TPM / ANDON Maintenance Board</title>
+
+  <!-- ✅ Kanit + Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Kanit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+
+<body class="app">
+  <header class="topbar">
+    <div class="title">
+      🏭 TPM / ANDON Maintenance Board
+      <span class="badge" id="modeBadge">LIVE</span>
+    </div>
+
+    <div class="right">
+      <!-- ✅ Segmented switch -->
+      <div class="seg">
+        <button class="segBtn active" id="navLive">LIVE</button>
+        <button class="segBtn" id="navMonth">MONTHLY</button>
+      </div>
+
+      <div class="pill" id="lastSync">Last sync: -</div>
+      <div class="pill" id="todayThai">Today: -</div>
+      <div class="pill" id="metaInfo">-</div>
+
+      <button class="btn primary" id="tvBtn">TV Mode</button>
+      <button class="btn" id="refreshBtn">Refresh</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- =======================
+         VIEW: LIVE
+    ======================== -->
+    <div class="view active" id="viewLive">
+      <div class="layoutLive">
+
+        <!-- KPI -->
+        <section class="row row-kpi">
+          <div class="card">
+            <div class="head">DOWNTIME TODAY (hr)</div>
+            <div class="kpi">
+              <div>
+                <div class="big" id="kpiDTH">0.0</div>
+                <div class="sub" id="kpiDTSub">0 min</div>
+              </div>
+              <div class="tag green" id="tagAndon">RUN</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="head">BREAKDOWN TODAY</div>
+            <div class="kpi">
+              <div>
+                <div class="big" id="kpiBD">0</div>
+                <div class="sub">รายการซ่อมวันนี้</div>
+              </div>
+              <div class="mini" id="kpiLastMachine">Last: -</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="head">MTTR (Today)</div>
+            <div class="kpi">
+              <div>
+                <div class="big" id="kpiMTTR">0</div>
+                <div class="sub">avg. repair (min)</div>
+              </div>
+              <div class="mini" id="kpiRowsAll">All rows: 0</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="head">MTBF TODAY (hr)</div>
+            <div class="kpi">
+              <div>
+                <div class="big" id="kpiMTBFH">-</div>
+                <div class="sub" id="kpiMTBFSub">MTBF = Op / Fail</div>
+              </div>
+              <div class="mini" id="kpiOpTime">Op: -</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MID -->
+        <section class="row row-mid">
+          <div class="card">
+            <div class="head">DOWNTIME THIS MONTH (hr)</div>
+            <div class="kpi">
+              <div>
+                <div class="big" id="kpiDTMH">0.0</div>
+                <div class="sub" id="kpiDTMSub">0 min</div>
+              </div>
+              <div class="mini" id="kpiMonth">เดือน: -</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="head">
+              <div>PARETO TOP 5 (Today Problems)</div>
+              <div class="mini" id="paretoMeta">-</div>
+            </div>
+            <div class="cardBody" id="paretoBox"></div>
+          </div>
+
+          <div class="card">
+            <div class="head">
+              <div>BREAKDOWN BY LINE (Today)</div>
+              <div class="mini" id="lineMeta">-</div>
+            </div>
+            <div class="cardBody">
+              <div class="lineCards" id="lineCards"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TABLES -->
+        <section class="row row-bottom">
+          <div class="card tableCard">
+            <div class="head">
+              <div>LIVE LOG (All + Month Divider)</div>
+              <div class="mini" id="liveMeta">-</div>
+            </div>
+            <div class="tableBox" id="liveScroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="w-date">Date</th>
+                    <th class="w-machine">Machine</th>
+                    <th class="w-line">Line</th>
+                    <th>Problem / Cause (short)</th>
+                    <th class="w-loss">Loss</th>
+                    <th class="w-tech">Tech</th>
+                    <th class="w-shift">Shift</th>
+                  </tr>
+                </thead>
+                <tbody id="tb"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card tableCard">
+            <div class="head">
+              <div>MTBF PER MACHINE (All)</div>
+              <div class="mini">MTBF = Scheduled / Fail</div>
+            </div>
+            <div class="tableBox" id="mtbfScroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="w-machine2">Machine</th>
+                    <th class="w-small">Fail D</th>
+                    <th class="w-med">MTBF D</th>
+                    <th class="w-small">Fail M</th>
+                    <th class="w-med2">MTBF M</th>
+                    <th>Note</th>
+                  </tr>
+                </thead>
+                <tbody id="mtbfTb"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- =======================
+         VIEW: MONTHLY
+    ======================== -->
+    <div class="view" id="viewMonth">
+      <div class="layoutMonth">
+
+        <!-- Controls -->
+        <section class="row row-controls">
+          <div class="card">
+            <div class="head">
+              <div>MONTHLY SUMMARY CONTROLS</div>
+              <div class="mini" id="monthMeta">-</div>
+            </div>
+
+            <div class="controls">
+              <div class="controlGroup">
+                <div class="controlLabel">Month</div>
+                <select class="select" id="monthSelect"></select>
+              </div>
+
+              <div class="controlGroup">
+                <div class="controlLabel">View</div>
+                <div class="chips" id="groupChips">
+                  <button class="chip active" data-group="line">By Line</button>
+                  <button class="chip" data-group="machine">By Machine</button>
+                  <button class="chip" data-group="category">By Category</button>
+                  <button class="chip" data-group="tech">By Technician</button>
+                  <button class="chip" data-group="machineNo">By Machine No</button>
+                </div>
+              </div>
+
+              <div class="controlHint">
+                * เลือกเดือน + เลือกมุมมอง แล้วดู KPI / Pareto / Summary ได้ทันที (คลิก KPI เพื่อดูกราฟ)
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- KPI (clickable) -->
+        <section class="row row-kpi">
+          <div class="card kpi-click" data-kpi="downtime">
+            <div class="head">DOWNTIME (Month)</div>
+            <div class="kpi">
+              <div>
+                <div class="big" id="m_kpiDTH">0.0</div>
+                <div class="sub" id="m_kpiDTSub">0 min</div>
+              </div>
+              <div class="mini" id="m_kpiMonthLabel">-</div>
+            </div>
+          </div>
+
+          <div class="card kpi-click" data-kpi="breakdown">
+            <div class="head">BREAKDOWN (Month)</div>
+            <div class="kpi">
+              <div>
+                <div class="big" id="m_kpiBD">0</div>
+                <div class="sub">จำนวนรายการในเดือน</div>
+              </div>
+              <div class="mini" id="m_kpiMachines">Machines: 0</div>
+            </div>
+          </div>
+
+          <div class="card kpi-click" data-kpi="mttr">
+            <div class="head">MTTR (Month)</div>
+            <div class="kpi">
+              <div>
+                <div class="big" id="m_kpiMTTR">0</div>
+                <div class="sub">avg. repair (min)</div>
+              </div>
+              <div class="mini" id="m_kpiAvgLoss">Avg loss: -</div>
+            </div>
+          </div>
+
+          <div class="card kpi-click" data-kpi="mtbf">
+            <div class="head">MTBF (Month)</div>
+            <div class="kpi">
+              <div>
+                <div class="big" id="m_kpiMTBF">-</div>
+                <div class="sub" id="m_kpiMTBFSub">Scheduled / Fail</div>
+              </div>
+              <div class="mini" id="m_kpiScheduled">Scheduled: -</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Content -->
+        <section class="row row-bottom">
+          <div class="card">
+            <div class="head">
+              <div>PARETO TOP 10 (Month Problems)</div>
+              <div class="mini" id="m_paretoMeta">-</div>
+            </div>
+            <div class="cardBody scrollY" id="m_paretoBox"></div>
+          </div>
+
+          <div class="card">
+            <div class="head">
+              <div>SUMMARY TABLE (Month)</div>
+              <div class="mini" id="m_tableMeta">-</div>
+            </div>
+
+            <div class="tableBox" id="m_tableScroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:220px;" id="m_col1">Group</th>
+                    <th style="width:90px;">Fails</th>
+                    <th style="width:120px;">Downtime (hr)</th>
+                    <th style="width:120px;">Downtime (min)</th>
+                    <th>Machines (sample)</th>
+                  </tr>
+                </thead>
+                <tbody id="m_tb"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL -->
+  <div class="modalBack" id="modalBack" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modalHead">
+        <div class="h" id="modalTitle">Detail</div>
+        <button class="xbtn" id="modalClose" aria-label="Close">✕</button>
+      </div>
+      <div class="modalBody" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
